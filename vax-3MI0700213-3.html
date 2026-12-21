@@ -109,7 +109,7 @@
       }
 
       VAX.camera.position.set(0, 0, 0);
-      VAX.camera.lookAt(0, 0, -1);
+      VAX.camera.lookAt(new THREE.Vector3(0, 0, -1));
 
       var button = document.getElementById("permission");
 
@@ -124,7 +124,6 @@
 
         button.remove();
       });
-
       var yaw = 0;
       var pitch = 0;
 
@@ -132,26 +131,19 @@
       var targetPitch = 0;
 
       function deviceOrientation(event) {
-        if (event.alpha == null || event.beta == null || event.gamma == null)
-          return;
+        var alpha = event.alpha;
+        var gamma = event.gamma;
 
-        var alpha = THREE.MathUtils.degToRad(event.alpha);
-        var beta = THREE.MathUtils.degToRad(event.beta);
-        var gamma = THREE.MathUtils.degToRad(event.gamma);
+        if (alpha === null || gamma === null) return;
 
-        var x =
-          -Math.cos(alpha) * Math.sin(gamma) -
-          Math.sin(alpha) * Math.sin(beta) * Math.cos(gamma);
+        if (gamma >= 0) gamma = 90 - gamma;
+        else {
+          alpha = alpha + 180;
+          gamma = -90 - gamma;
+        }
 
-        var y = -Math.cos(beta) * Math.cos(gamma);
-
-        var z =
-          Math.sin(alpha) * Math.sin(gamma) -
-          Math.cos(alpha) * Math.sin(beta) * Math.cos(gamma);
-
-        if (Math.hypot(x, z) > 0.0001) targetYaw = Math.atan2(-x, -z);
-
-        targetPitch = Math.asin(THREE.MathUtils.clamp(y, -1, 1));
+        targetYaw = THREE.MathUtils.degToRad(alpha);
+        targetPitch = THREE.MathUtils.degToRad(gamma);
       }
 
       function animate(t) {
