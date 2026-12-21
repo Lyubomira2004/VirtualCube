@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Virtual Cube</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+          "vax": "https://boytchev.github.io/CourseVAX/lib/vax.js"
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <button
+      id="permission"
+      style="position: fixed; top: 20px; left: 20px; z-index: 1000">
+      Give Permission
+    </button>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { BoxLineGeometry } from "three/addons/geometries/BoxLineGeometry.js";
+      import * as VAX from "vax";
+
+      VAX.initScene(animate);
+
+      VAX.light.intensity = 15;
+      VAX.camera.add(VAX.light);
+      VAX.scene.add(VAX.camera);
+
+      const cubeSize = 100;
+
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize),
+        new THREE.MeshBasicMaterial({
+          color: 0x90ee90,
+          side: THREE.BackSide,
+        }),
+      );
+
+      VAX.scene.add(cube);
+
+      var box = new THREE.LineSegments(
+        new BoxLineGeometry(99.9, 99.9, 99.9, 10, 10, 10),
+        new THREE.LineBasicMaterial({ color: "black" }),
+      );
+
+      VAX.scene.add(box);
+
+      var geometry = new THREE.ConeGeometry(2, 6, 16);
+
+      function createCone(x, y, z) {
+        var cone = new THREE.Mesh(
+          geometry,
+          new THREE.MeshPhongMaterial({
+            color: THREE.MathUtils.randInt(0, 0xffffff),
+            flatShading: true,
+          }),
+        );
+
+        cone.position.set(x, y, z);
+        VAX.scene.add(cone);
+      }
+
+      for (var i = -40; i <= 40; i += 10) {
+        for (var j = -40; j <= 40; j += 10) {
+          createCone(i, j, -47);
+          createCone(i, j, 47);
+
+          createCone(-47, j, i);
+          createCone(47, j, i);
+
+          createCone(i, -46, j);
+          createCone(i, 46, j);
+        }
+      }
+
+      VAX.camera.position.set(0, 0, 0);
+      VAX.camera.lookAt(0, 0, -1);
+
+      var button = document.getElementById("permission");
+
+      button.addEventListener("click", async function () {
+        if (typeof DeviceOrientationEvent.requestPermission === "function") {
+          var permission = await DeviceOrientationEvent.requestPermission();
+
+          if (permission !== "granted") return;
+        }
+
+        window.addEventListener("deviceorientation", deviceOrientation, true);
+
+        button.remove();
+      });
+
+      var yaw = 0;
+      var pitch = 0;
+
+      var targetYaw = 0;
+      var targetPitch = 0;
+
+      function deviceOrientation(event) {
+        if (event.alpha == null || event.beta == null || event.gamma == null)
+          return;
+
+        var alpha = THREE.MathUtils.degToRad(event.alpha);
+        var beta = THREE.MathUtils.degToRad(event.beta);
+        var gamma = THREE.MathUtils.degToRad(event.gamma);
+
+        var x =
+          -Math.cos(alpha) * Math.sin(gamma) -
+          Math.sin(alpha) * Math.sin(beta) * Math.cos(gamma);
+
+        var y = -Math.cos(beta) * Math.cos(gamma);
+
+        var z =
+          -Math.sin(alpha) * Math.sin(gamma) +
+          Math.cos(alpha) * Math.sin(beta) * Math.cos(gamma);
+
+        if (Math.hypot(x, z) > 0.0001) targetYaw = Math.atan2(-x, -z);
+
+        targetPitch = Math.asin(THREE.MathUtils.clamp(y, -1, 1));
+      }
+
+      function animate(t) {
+        var difference = targetYaw - yaw;
+
+        difference = Math.atan2(Math.sin(difference), Math.cos(difference));
+
+        yaw += difference * 0.15;
+        pitch += (targetPitch - pitch) * 0.15;
+
+        VAX.camera.rotation.set(pitch, yaw, 0, "YXZ");
+      }
+    </script>
+  </body>
+</html>
