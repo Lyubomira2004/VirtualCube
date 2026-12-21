@@ -28,7 +28,7 @@
       import { BoxLineGeometry } from "three/addons/geometries/BoxLineGeometry.js";
       import * as VAX from "vax";
 
-      VAX.initScene(animate);
+      VAX.initParallax(animate);
 
       VAX.light.intensity = 15;
       VAX.camera.add(VAX.light);
@@ -107,7 +107,7 @@
           THREE.MathUtils.randFloat(-45, 45),
         );
       }
-      
+
       VAX.camera.position.set(0, 0, 0);
       VAX.camera.lookAt(0, 0, -1);
 
